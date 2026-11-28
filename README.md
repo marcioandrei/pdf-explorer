@@ -23,7 +23,9 @@ Para usar a IA, instale o Ollama e baixe um modelo (por exemplo `ollama pull gem
 2. Dê dois cliques em `build.bat`. O programa fica em `dist\Pdf explorer\`.
 3. Para rodar direto do código, use `executar-dev.bat` (os dados ficam em `runtime\`).
 
-O manual completo, com tudo o que cada parte do programa faz, está em [LEIA-ME.md](LEIA-ME.md). A especificação original está em [pdf_explorer.md](pdf_explorer.md).
+## Manual de uso
+
+O **[Manual de uso](MANUAL.md)** explica, passo a passo, todas as funções do programa ([versão em PDF](MANUAL.pdf) para imprimir ou ler offline). O histórico do que cada fase acrescentou está em [LEIA-ME.md](LEIA-ME.md), e a especificação original em [pdf_explorer.md](pdf_explorer.md).
 
 ## Licença
 

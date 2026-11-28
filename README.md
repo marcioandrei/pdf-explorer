@@ -1,0 +1,41 @@
+# pdf-explorer
+
+Gerenciador de PDFs acadêmicos **portátil para Windows** (roda de um pendrive), inspirado no Zotero e no plugin PDF++ do Obsidian.
+
+- Biblioteca com pastas virtuais, tags, busca no texto completo (FTS5) e detecção de duplicatas
+- Leitor de PDF com abas, anotações coloridas por categoria e recortes de imagem (.jpg)
+- Nota em Markdown por PDF, com editor visual offline (Vditor), links que voltam ao trecho do PDF e exportação para .pdf e .docx
+- OCR de PDFs digitalizados (Tesseract via MuPDF, português e inglês)
+- Metadados por DOI (Crossref), citações ABNT/APA, importação e exportação RIS, CSV e BibTeX
+- Mapa de relações entre documentos (tags, pastas, autores, ano, links e assuntos por IA)
+- Resumos e perguntas sobre o PDF com IA **local** via [Ollama](https://ollama.com) (nada sai do seu computador)
+- Backup automático em .zip, com restauração
+
+## Baixar
+
+Baixe o `.zip` da versão mais recente em **[Releases](../../releases)**, descompacte e abra `Pdf explorer.exe`. Não precisa instalar. As pastas `Notas`, `PDFS`, `Sqlite` e `OCR` são criadas ao lado do executável na primeira execução.
+
+Para usar a IA, instale o Ollama e baixe um modelo (por exemplo `ollama pull gemma4:12b`). Para perguntas por semelhança, baixe também um modelo de embeddings como `multilingual-e5-large`.
+
+## Gerar a partir do código (Windows)
+
+1. Instale o Python 3.11 ou mais novo (marque **Add python.exe to PATH**).
+2. Dê dois cliques em `build.bat`. O programa fica em `dist\Pdf explorer\`.
+3. Para rodar direto do código, use `executar-dev.bat` (os dados ficam em `runtime\`).
+
+O manual completo, com tudo o que cada parte do programa faz, está em [LEIA-ME.md](LEIA-ME.md). A especificação original está em [pdf_explorer.md](pdf_explorer.md).
+
+## Licença
+
+pdf-explorer é software livre sob a [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0), exigida pelo PyMuPDF.
+
+Componentes de terceiros incluídos ou usados:
+
+| Componente | Licença |
+|---|---|
+| [PyMuPDF](https://github.com/pymupdf/PyMuPDF) / MuPDF | AGPL-3.0 |
+| [PySide6](https://doc.qt.io/qtforpython/) (Qt for Python) | LGPL-3.0 |
+| [python-docx](https://github.com/python-openxml/python-docx) | MIT |
+| [Vditor](https://github.com/Vanessa219/vditor) (em `src/pdfexplorer/editor/vditor`) | MIT |
+| [highlight.js](https://github.com/highlightjs/highlight.js) (dentro do Vditor) | BSD-3-Clause |
+| [tessdata](https://github.com/tesseract-ocr/tessdata) (em `ocr/tessdata`) | Apache-2.0 |

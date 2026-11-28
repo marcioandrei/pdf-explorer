@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="vditor/dist/index.css">
+<style id="user-style"></style>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  #editor { height: 100vh; border: none !important; }
+  .vditor { border: none; }
+  .vditor-reset { padding: 12px 24px !important; }
+  .vditor-reset img { max-width: 100%; }
+  .vditor-reset blockquote.callout { border-left-width: 4px; border-radius: 4px; padding: 6px 12px; }
+</style>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="vditor/dist/index.min.js"></script>
+</head>
+<body>
+<div id="editor"></div>
+<script>
+let vditor = null, bridge = null, cfg = null, settingValue = false, colorTimer = null;
+
+function hexToRgba(hex, a) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+}
+
+// Callouts no estilo do Obsidian: "> [!tipo] Título" recebe a cor configurada.
+function colorCallouts() {
+  if (!vditor || !cfg) return;
+  document.querySelectorAll('.vditor-reset blockquote').forEach(bq => {
+    const m = (bq.textContent || '').trim().match(/^\[!([\w-]+)\]/);
+    if (m) {
+      const color = cfg.calloutColors[m[1].toLowerCase()] || cfg.calloutDefault;
+      bq.classList.add('callout');
+      bq.style.borderLeftColor = color;
+      bq.style.background = hexToRgba(color, 0.10);
+      bq.style.color = 'inherit';
+    } else if (bq.classList.contains('callout')) {
+      bq.classList.remove('callout');
+      bq.style.borderLeftColor = bq.style.background = bq.style.color = '';
+    }
+  });
+}
+function scheduleColor() { clearTimeout(colorTimer); colorTimer = setTimeout(colorCallouts, 150); }
+
+function applyStyle(c) {
+  const s = document.getElementById('user-style');
+  s.textContent = `
+    .vditor-reset { font-family: "${c.font}", sans-serif !important; font-size: ${c.fontSize}pt !important; }
+    .vditor-reset h1 { font-size: ${c.h1}pt !important; }
+    .vditor-reset h2 { font-size: ${c.h2}pt !important; }
+    .vditor-reset h3 { font-size: ${c.h3}pt !important; }
+    body, .vditor, .vditor-ir, .vditor-reset { background: ${c.dark ? '#575757' : '#ffffff'} !important; }
+    .vditor-reset { color: ${c.dark ? '#ececec' : '#24292e'} !important; }
+    .vditor-toolbar { background: ${c.dark ? '#4b4b4b' : '#f6f8fa'} !important; }`;
+}
+
+function initEditor(c, md) {
+  cfg = c;
+  applyStyle(c);
+  vditor = new Vditor('editor', {
+    mode: 'ir',
+    cdn: c.cdn,
+    lang: 'pt_BR',
+    value: md,
+    height: window.innerHeight,
+    theme: c.dark ? 'dark' : 'classic',
+    icon: 'material',
+    cache: { enable: false },
+    counter: { enable: false },
+    toolbarConfig: { pin: true },
+    toolbar: ['headings', 'bold', 'italic', 'strike', 'link', '|', 'list', 'ordered-list', 'check',
+              'quote', 'line', 'code', 'inline-code', 'table', '|', 'undo', 'redo'],
+    preview: {
+      markdown: { linkBase: c.base, autoSpace: false, fixTermTypo: false, toc: false, mark: true,
+                  gfmAutoLink: true },
+      math: { engine: 'KaTeX' },
+      hljs: { enable: true, style: c.dark ? 'native' : 'github' },
+      theme: { current: c.dark ? 'dark' : 'light', path: c.cdn + '/dist/css/content-theme' },
+    },
+    input: (v) => { if (!settingValue) bridge.changed(v); scheduleColor(); },
+    upload: {
+      accept: 'image/*',
+      handler: (files) => {
+        for (const f of files) {
+          const r = new FileReader();
+          r.onload = () => bridge.saveImage(r.result, (md) => { if (md) vditor.insertValue(md); });
+          r.readAsDataURL(f);
+        }
+        return null;
+      },
+    },
+    after: () => { colorCallouts(); bridge.loaded(); },
+  });
+  window.addEventListener('resize', () => {
+    const el = document.querySelector('.vditor');
+    if (el) el.style.height = window.innerHeight + 'px';
+  });
+}
+
+function setNote(md, toEnd) {
+  if (!vditor) return;
+  settingValue = true;
+  vditor.setValue(md, true);
+  settingValue = false;
+  scheduleColor();
+  if (toEnd) {
+    // repete depois que imagens e diagramas terminam de carregar
+    const go = () => { const ir = document.querySelector('.vditor-ir .vditor-reset'); if (ir) ir.scrollTop = ir.scrollHeight; };
+    go(); setTimeout(go, 300); setTimeout(go, 1200);
+  }
+}
+
+// Ctrl+clique num link: "pdfexplorer://" leva ao trecho do PDF; outros abrem no navegador.
+document.addEventListener('click', (e) => {
+  if (!bridge) return;
+  const ctrl = e.ctrlKey || e.metaKey;
+  const node = e.target.closest('[data-type="a"]');
+  let url = null;
+  if (node) {
+    const m = node.querySelector('.vditor-ir__marker--link');
+    url = m ? m.textContent.trim() : null;
+  } else {
+    const a = e.target.closest('a[href]');
+    url = a ? a.getAttribute('href') : null;
+  }
+  // links para o PDF abrem com clique simples; os demais com Ctrl+clique
+  if (url && (ctrl || url.trim().toLowerCase().startsWith('pdfexplorer:'))) {
+    e.preventDefault(); e.stopPropagation(); bridge.openLink(url.trim());
+  }
+}, true);
+
+new QWebChannel(qt.webChannelTransport, (channel) => {
+  bridge = channel.objects.bridge;
+  bridge.ready();
+});
+</script>
+</body>
+</html>

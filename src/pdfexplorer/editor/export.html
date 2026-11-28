@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="vditor/dist/index.css">
+<style id="user-style"></style>
+<style>
+  body { margin: 0; background: #fff; }
+  #out { padding: 0 !important; color: #000; }
+  #out img { max-width: 100%; }
+  .page-break { page-break-after: always; break-after: page; height: 0; }
+  blockquote.callout { border-left: 4px solid; border-radius: 3px; padding: 6px 12px; color: #000 !important;
+                       page-break-inside: avoid; }
+  .callout-title { font-weight: bold; display: block; margin-bottom: 2px; }
+  .meta { color: #444; margin-bottom: 1.2em; }
+  pre, table, img, svg { page-break-inside: avoid; }
+</style>
+<script src="vditor/dist/method.min.js"></script>
+</head>
+<body>
+<div id="out" class="vditor-reset"></div>
+<script>
+window.exportReady = false;
+
+function hexToRgba(hex, a) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+}
+
+function postProcess(c) {
+  const out = document.getElementById('out');
+  // quebras de página: <break>
+  out.querySelectorAll('p').forEach(p => {
+    if (p.textContent.trim() === 'PDFEXPLORER_PAGE_BREAK') {
+      const d = document.createElement('div'); d.className = 'page-break'; p.replaceWith(d);
+    }
+  });
+  // callouts: [!tipo] Título
+  out.querySelectorAll('blockquote').forEach(bq => {
+    const first = bq.querySelector('p');
+    if (!first) return;
+    const m = first.innerHTML.match(/^\s*\[!([\w-]+)\]\s*/);
+    if (!m) return;
+    const type = m[1].toLowerCase();
+    const color = c.calloutColors[type] || c.calloutDefault;
+    first.innerHTML = first.innerHTML.slice(m[0].length);
+    // o título vai até a primeira quebra de linha
+    const parts = first.innerHTML.split(/<br\s*\/?>|\n/);
+    const title = parts.shift();
+    first.innerHTML = (title.trim() ? `<span class="callout-title">${title}</span>` : '') + parts.join('<br>');
+    if (!first.innerHTML.trim()) first.remove();
+    bq.classList.add('callout');
+    bq.dataset.color = color;
+    bq.style.borderLeftColor = color;
+    bq.style.background = hexToRgba(color, 0.10);
+  });
+}
+
+function waitDiagrams(done) {
+  const t0 = Date.now();
+  const check = () => {
+    const pending = [...document.querySelectorAll('.language-mermaid')].filter(e => !e.querySelector('svg'));
+    if (!pending.length || Date.now() - t0 > 8000) done(); else setTimeout(check, 150);
+  };
+  check();
+}
+
+function render(md, c) {
+  document.getElementById('user-style').textContent = `
+    #out { font-family: "${c.font}", sans-serif !important; font-size: ${c.fontSize}pt !important; }
+    #out h1 { font-size: ${c.h1}pt !important; } #out h2 { font-size: ${c.h2}pt !important; }
+    #out h3 { font-size: ${c.h3}pt !important; }`;
+  Vditor.preview(document.getElementById('out'), md, {
+    cdn: c.cdn, mode: 'light', lang: 'pt_BR',
+    markdown: { linkBase: c.base, autoSpace: false, fixTermTypo: false, toc: false, mark: true },
+    hljs: { style: 'github', lineNumber: false },
+    math: { engine: 'KaTeX' },
+    theme: { current: 'light', path: c.cdn + '/dist/css/content-theme' },
+    after: () => { postProcess(c); waitDiagrams(() => { window.exportReady = true; }); },
+  });
+}
+</script>
+</body>
+</html>

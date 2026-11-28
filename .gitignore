@@ -1,0 +1,20 @@
+# Ambiente e build (gerados pelo build.bat)
+/.venv/
+/build/
+/dist/
+__pycache__/
+*.pyc
+# O build.bat apaga este arquivo gerado; a receita versionada é pdf-explorer.spec
+Pdf explorer.spec
+
+# Dados pessoais do modo de desenvolvimento: banco, PDFs, notas, OCR, backups
+/runtime/
+Backups/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Arquivos do Windows
+Thumbs.db
+desktop.ini

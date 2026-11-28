@@ -18,3 +18,6 @@ Backups/
 # Arquivos do Windows
 Thumbs.db
 desktop.ini
+
+# Arquivos de publicação (zip da Release)
+/_publicar/

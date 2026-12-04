@@ -224,6 +224,19 @@ class SpeechReader(QObject):
             return
         self.set_voice(voice)
 
+    def refresh_voices(self, removing=None):
+        """A pasta Vozes mudou (voz baixada ou removida)."""
+        if self.state != "idle" and removing:
+            self.stop()
+        self._voices = None
+        self._other_voices = {}
+        if isinstance(self.tts, piper_engine.PiperSpeech):
+            self.tts.reload_voices(removing)
+            if removing and self.settings["tts_voice"] and not any(
+                    v.name() == self.settings["tts_voice"] for v in self.tts.availableVoices()):
+                self.settings["tts_voice"] = ""
+            self._apply_voice()
+
     def current_voice_name(self):
         return self.engine().voice().name()
 

@@ -182,3 +182,11 @@ Mudanças em relação ao pedido original, e por quê:
 - `pdf-explorer.spec`: NumPy e Qt Multimedia deixaram de ser removidos; entram os dados do Piper, sem os dicionários de outros idiomas e sem os extras de hebraico, árabe e lituano; o FFmpeg (só para vídeo) fica fora no Windows.
 - Arquivos novos: `src\pdfexplorer\piper_engine.py`. Alterados: `tts.py`, `viewer_panel.py`, `paths.py`, `main.py`, `requirements.txt`, `build.bat`, `pdf-explorer.spec`, `.gitignore`, `README.md`, `MANUAL.md`/`.pdf`.
 - Para a Release: inclua a pasta `Vozes` no .zip, junto com o `.exe`, `Sistema` e `OCR\tessdata`.
+
+## Baixar mais vozes (04/12/2026)
+
+- Novo item **Baixar mais vozes (Piper, vários idiomas)...** no menu da setinha ao lado do 🔊 (e no fim do menu **Voz**).
+- A janela lê o catálogo oficial (`voices.json` de huggingface.co/rhasspy/piper-voices) e lista as vozes por idioma, com qualidade, tamanho e se já está instalada. **Baixar** grava os arquivos `.onnx` e `.onnx.json` na pasta `Vozes`, com barra de progresso e opção de cancelar; **Remover** apaga a voz. A voz nova aparece no menu **Voz** na hora.
+- O download confere o tamanho e o MD5 de cada arquivo e só ativa a voz quando os dois arquivos chegaram inteiros (enquanto baixa, ficam como `.part`).
+- Se a voz removida estiver em uso, a leitura para e o programa passa para outra voz.
+- Arquivo novo: `src\pdfexplorer\voice_download.py`. Alterados: `piper_engine.py`, `tts.py`, `viewer_panel.py`, `MANUAL.md`/`.pdf`.

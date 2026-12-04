@@ -218,7 +218,16 @@ O programa lê o PDF em voz alta **sem internet**, com as vozes neurais **Piper*
 - **Botão direito num destaque ou sublinhado › Ler em voz alta**: lê só aquele trecho.
 - A setinha ao lado do 🔊 abre o menu com **Ler só a página atual**, **Voz** e **Velocidade**. O menu **Voz** mostra as vozes Piper e as do Windows juntas; a escolha fica guardada.
 
-**Vozes Piper.** A voz padrão é a **Faber** (Piper, português do Brasil), que fica na pasta `Vozes`. Ela soa mais natural que as vozes do Windows; com ela, o destaque da palavra é uma estimativa (acompanha o tempo da fala). Para acrescentar outras vozes Piper, baixe os dois arquivos da voz (`.onnx` e `.onnx.json`) em <https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR> e copie para a pasta `Vozes`; depois abra o programa de novo.
+**Vozes Piper.** A voz padrão é a **Faber** (Piper, português do Brasil), que fica na pasta `Vozes`. Ela soa mais natural que as vozes do Windows; com ela, o destaque da palavra é uma estimativa (acompanha o tempo da fala). **Baixar mais vozes.** No menu da setinha ao lado do 🔊, escolha **Baixar mais vozes (Piper, vários idiomas)...** (também está no fim do menu **Voz**). A janela mostra o catálogo oficial de vozes Piper, com dezenas de idiomas:
+
+1. Escolha o **idioma** (o português do Brasil vem selecionado).
+2. Escolha a voz na lista. A coluna **Qualidade** vai de muito baixa a alta; a média costuma ser o melhor equilíbrio entre naturalidade e tamanho (cerca de 60 MB). A coluna **Situação** mostra as vozes já instaladas.
+3. Clique em **Baixar** (ou dê dois cliques). A barra mostra o progresso; **Cancelar download** interrompe.
+4. A voz aparece na hora no menu **Voz**, sem precisar reabrir o programa.
+
+**Remover** apaga a voz escolhida da pasta `Vozes`. **Abrir a pasta Vozes** mostra a pasta no Windows. Só esta janela usa a internet; a leitura continua offline. Também dá para copiar vozes baixadas à mão (os arquivos `.onnx` e `.onnx.json`, de <https://huggingface.co/rhasspy/piper-voices>) para a pasta `Vozes`.
+
+Para ler um PDF em outro idioma, escolha uma voz daquele idioma no menu **Voz**.
 
 **Vozes do Windows.** A Maria (português do Brasil) costuma vir com o Windows. Para instalar ou conferir: Configurações do Windows › Hora e idioma › Fala › Vozes › **Adicionar vozes** › Português (Brasil). Depois feche e abra o pdf-explorer.
 

@@ -1246,7 +1246,7 @@ class ViewerPanel(QWidget):
             current = (self.reader.engine_name(), self.reader.current_voice_name())
         except Exception:  # noqa: BLE001
             groups, current = [], ("", "")
-        if not any(vs for _e, vs in groups):
+        if not groups:
             vm.addAction("Nenhuma voz encontrada").setEnabled(False)
         for eng, vs in groups:
             if not vs and eng != "piper":
@@ -1261,6 +1261,8 @@ class ViewerPanel(QWidget):
                 act = vm.addAction(f"{v.name()} — {lang}" + (f" ({terr})" if terr else ""),
                                    lambda e=eng, v=v: self.reader.choose(e, v))
                 act.setCheckable(True); act.setChecked((eng, v.name()) == current)
+        vm.addSeparator()
+        vm.addAction("Baixar mais vozes...", self.open_voice_download)
         rm = m.addMenu("Velocidade")
         cur = float(self.settings["tts_rate"])
         best = min(speech.RATES, key=lambda r: abs(r[0] - cur))[0]
@@ -1268,16 +1270,24 @@ class ViewerPanel(QWidget):
             act = rm.addAction(name, lambda r=rate: self.reader.set_rate(r))
             act.setCheckable(True); act.setChecked(rate == best)
         m.addSeparator()
+        m.addAction("Baixar mais vozes (Piper, vários idiomas)...", self.open_voice_download)
         m.addAction("Como instalar mais vozes...", self._tts_help)
+
+    def open_voice_download(self):
+        from .voice_download import VoiceDownloadDialog
+        d = VoiceDownloadDialog(self)
+        d.voicesChanged.connect(lambda: self.reader.refresh_voices())
+        d.aboutToRemove.connect(lambda key: self.reader.refresh_voices(removing=key))
+        d.exec()
 
     def _tts_help(self):
         QMessageBox.information(
             self, "Vozes para a leitura",
             "A leitura funciona sem internet, com vozes Piper ou com as vozes do Windows.\n\n"
-            "Vozes Piper (neurais, mais naturais): ficam na pasta Vozes, ao lado do programa. "
-            "Cada voz são dois arquivos, .onnx e .onnx.json, baixados de "
-            "huggingface.co/rhasspy/piper-voices (pasta pt/pt_BR). Copie os dois para a pasta Vozes "
-            "e abra o programa de novo.\n\n"
+            "Vozes Piper (neurais, mais naturais, em dezenas de idiomas): use \"Baixar mais vozes...\" "
+            "no mesmo menu. Elas ficam na pasta Vozes, ao lado do programa (cada voz são dois arquivos, "
+            ".onnx e .onnx.json). Também dá para copiar vozes baixadas à mão de "
+            "huggingface.co/rhasspy/piper-voices para essa pasta.\n\n"
             "Vozes do Windows: para instalar ou conferir as vozes em português:\n"
             "Configurações do Windows → Hora e idioma → Fala → Vozes → Adicionar vozes "
             "(procure \"Português (Brasil)\").\n\n"

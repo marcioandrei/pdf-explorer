@@ -307,6 +307,17 @@ class PiperSpeech(QObject):
             self._last_word = (a, b)
             self.sayingWord.emit(t[a:b], self._gen, a, b - a)
 
+    def reload_voices(self, removing=None):
+        """Relê a pasta Vozes (depois de baixar ou remover vozes). removing = chave que vai ser apagada."""
+        self.stop()
+        with self._lock:
+            if removing and self._model_path is not None and Path(self._model_path).stem == removing:
+                self._model = self._model_path = None
+        self._cache = {}
+        self._voices = [v for v in find_voices() if v.model.stem != removing]
+        cur = self._voice.model if self._voice else None
+        self._voice = next((v for v in self._voices if v.model == cur), self._voices[0] if self._voices else None)
+
     def shutdown(self):
         self.stop()
         self._pool.shutdown(wait=False, cancel_futures=True)

@@ -159,3 +159,14 @@ Mudanças em relação ao pedido original, e por quê:
 - **Iniciar o Ollama junto com o pdf-explorer** (Configurações › IA): se o Ollama não estiver aberto, o programa abre o Ollama (o aplicativo da bandeja, sem janela de console) e avisa na barra de baixo quando ele estiver pronto. O programa procura o Ollama na pasta padrão de instalação; se ele estiver em outro lugar, indique o caminho em **Programa do Ollama**.
 - **Ícone do programa**: um documento PDF com uma lupa, na janela, na barra de tarefas e no `.exe`. Ele fica em `src\pdfexplorer\icons\app.ico` e é desenhado pelo `tools\make_icon.py` (rode esse script para mudar cores ou formas). Se o Windows continuar mostrando o ícone antigo no atalho, é o cache de ícones do Windows: some depois de reiniciar o computador.
 - **Sobre**: créditos (planejamento e desenvolvimento), pasta do programa e data do último backup.
+
+## Leitura em voz alta (04/12/2026)
+
+- Novo grupo de botões no fim da segunda linha do leitor: 🔊 **Ler em voz alta**, **❚❚ Pausar/▶ Continuar** e **■ Parar**. Atalhos: **F5** lê, pausa e continua; **Shift+F5** para.
+- Lê a partir da página atual até o fim do PDF; com texto selecionado, lê só a seleção. Botão direito na página: **Ler em voz alta a partir daqui**. Botão direito num destaque/sublinhado: **Ler em voz alta** só aquele trecho.
+- A frase lida fica em verde e a palavra atual em amarelo; a página rola junto. O PDF continua com fundo branco (o destaque é só uma camada por cima).
+- Usa as vozes do próprio Windows, sem internet (QtTextToSpeech, mecanismos "winrt" e "SAPI"). A voz padrão é a Maria (pt-BR), se estiver instalada. A setinha ao lado do 🔊 escolhe **Voz**, **Velocidade** e **Mecanismo de voz**; a escolha fica salva.
+- PDFs escaneados: a leitura usa o texto do OCR. Páginas sem texto são puladas; se nada tiver texto, o programa avisa para rodar o OCR.
+- Palavras hifenizadas no fim da linha ("conhe-" + "cimento") são juntadas antes de ler.
+- `pdf-explorer.spec`: o módulo de voz do Qt (QtTextToSpeech, com os plugins `winrt` e `sapi`) e a biblioteca Qt Multimedia, da qual ele depende, deixaram de ser removidos do pacote. No teste no Linux o pacote cresceu cerca de 3 MB.
+- Arquivo novo: `src\pdfexplorer\tts.py`. Alterados: `viewer_panel.py`, `settings.py`, `pdf-explorer.spec`, `MANUAL.md`.

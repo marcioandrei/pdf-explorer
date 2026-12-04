@@ -2,6 +2,10 @@
 
 Gerenciador de PDFs acadêmicos **portátil para Windows** (roda de um pendrive), inspirado no Zotero e no plugin PDF++ do Obsidian.
 
+**Versão 0.5.0** · Direitos autorais © 2026 Prof. Dr Márcio Andrei Guimarães · Licença [AGPL-3.0](LICENSE)
+
+![pdf-explorer com um artigo aberto: biblioteca, leitor, nota e informações](manual/imagens/paineis.png)
+
 - Biblioteca com pastas virtuais, tags, busca no texto completo (FTS5) e detecção de duplicatas
 - Leitor de PDF com abas, anotações coloridas por categoria e recortes de imagem (.jpg)
 - Nota em Markdown por PDF, com editor visual offline (Vditor), links que voltam ao trecho do PDF e exportação para .pdf e .docx
@@ -26,11 +30,13 @@ Para usar a IA, instale o Ollama e baixe um modelo (por exemplo `ollama pull gem
 
 ## Manual de uso
 
-O **[Manual de uso](MANUAL.md)** explica, passo a passo, todas as funções do programa ([versão em PDF](MANUAL.pdf) para imprimir ou ler offline). O histórico do que cada fase acrescentou está em [LEIA-ME.md](LEIA-ME.md), e a especificação original em [pdf_explorer.md](pdf_explorer.md).
+O **[Manual de uso](MANUAL.md)** explica, passo a passo e com capturas de tela, todas as funções do programa ([versão em PDF](MANUAL.pdf), com sumário, para imprimir ou ler offline). O histórico do que cada fase acrescentou está em [LEIA-ME.md](LEIA-ME.md), e a especificação original em [pdf_explorer.md](pdf_explorer.md).
 
-## Licença
+## Direitos autorais e licença
 
-pdf-explorer é software livre sob a [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0), exigida pelo PyMuPDF.
+Copyright © 2026 Prof. Dr Márcio Andrei Guimarães.
+
+pdf-explorer é software livre sob a [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0), exigida pelo PyMuPDF: você pode usar, copiar, estudar, modificar e redistribuir o programa, mantendo este aviso de direitos autorais e a mesma licença. O programa é distribuído sem nenhuma garantia.
 
 Componentes de terceiros incluídos ou usados:
 

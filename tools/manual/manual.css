@@ -1,0 +1,87 @@
+/* Diagramação do MANUAL.pdf (WeasyPrint). Gerado por tools/manual/gerar_pdf.py */
+@page {
+  size: A4;
+  margin: 24mm 20mm 22mm 22mm;
+  @top-left { content: string(capitulo); font: 500 8pt "Inter"; color: #6b7280; vertical-align: bottom; padding-bottom: 3mm; }
+  @top-right { content: "pdf-explorer 0.5.0"; font: 500 8pt "Inter"; color: #9ca3af; vertical-align: bottom; padding-bottom: 3mm; }
+  @bottom-left { content: "Manual de uso · © 2026 Prof. Dr Márcio Andrei Guimarães"; font: 400 7.5pt "Inter"; color: #9ca3af; }
+  @bottom-right { content: counter(page); font: 600 9pt "Inter"; color: #1e3a8a; }
+}
+@page capa { margin: 0; @top-left { content: none } @top-right { content: none } @bottom-left { content: none } @bottom-right { content: none } }
+@page sumario { @top-left { content: "Sumário" } }
+@page :blank { @top-left { content: none } @top-right { content: none } @bottom-left { content: none } @bottom-right { content: none } }
+
+html { font-family: "Inter", "DejaVu Sans", sans-serif; font-size: 9.6pt; line-height: 1.5; color: #1f2937; }
+body { margin: 0; }
+a { color: #1d4ed8; text-decoration: none; }
+p { margin: 0 0 2.2mm 0; text-align: left; hyphens: auto; orphans: 3; widows: 3; }
+strong { color: #111827; font-weight: 650; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 0.86em; background: #f1f5f9; border-radius: 2px; padding: 0.2mm 1mm; color: #0f172a; }
+pre { background: #0f172a; color: #e2e8f0; border-radius: 4px; padding: 3.5mm 4.5mm; font-size: 8pt; line-height: 1.45; break-inside: avoid; }
+pre code { background: none; color: inherit; padding: 0; }
+ul, ol { margin: 0 0 2.5mm 0; padding-left: 6mm; }
+li { margin-bottom: 0.9mm; }
+hr { display: none; }
+
+/* ---------- capa ---------- */
+.capa { page: capa; height: 297mm; position: relative; background: #0f1f3d; color: white; overflow: hidden; }
+.capa .faixa { position: absolute; left: 0; top: 0; width: 12mm; height: 297mm; background: #c62828; }
+.capa .topo { position: absolute; left: 30mm; top: 26mm; right: 22mm; }
+.capa .marca { display: flex; align-items: center; gap: 5mm; font: 600 14pt "Inter"; letter-spacing: 0.3pt; color: #c7d2fe; }
+.capa .marca img { width: 17mm; height: 17mm; background: white; border-radius: 4mm; padding: 2mm; }
+.capa h1 { bookmark-level: none; font: 800 40pt/1.05 "Inter Display", "Inter"; margin: 11mm 0 5mm 0; color: white; letter-spacing: -0.5pt; }
+.capa .sub { font: 400 14pt/1.4 "Inter"; color: #cbd5e1; margin: 0; max-width: 140mm; }
+.capa .tela { position: absolute; left: 30mm; right: -30mm; top: 128mm; }
+.capa .tela img { width: 160mm; border-radius: 3mm; box-shadow: 0 0 0 1.2mm rgba(255,255,255,0.08); }
+.capa .rodape { position: absolute; left: 30mm; right: 22mm; bottom: 20mm; font: 400 9.5pt/1.6 "Inter"; color: #cbd5e1; }
+.capa .rodape b { color: white; font-weight: 700; }
+.capa .versao { display: inline-block; background: #c62828; color: white; font: 700 10pt "Inter"; padding: 1.4mm 4mm; border-radius: 10mm; margin-bottom: 5mm; }
+
+/* ---------- folha de rosto (verso da capa) ---------- */
+.rosto { break-before: page; page: sumario; font-size: 8.5pt; color: #4b5563; padding-top: 150mm; }
+.rosto h3 { bookmark-level: none; font: 700 10pt "Inter"; color: #111827; margin: 0 0 2mm 0; }
+.rosto p { margin-bottom: 2.5mm; }
+
+/* ---------- sumário ---------- */
+.sumario { break-before: page; page: sumario; }
+.sumario h1 { bookmark-level: 1; font: 800 24pt "Inter Display", "Inter"; color: #0f1f3d; margin: 0 0 8mm 0; padding-bottom: 3mm; border-bottom: 1.2mm solid #c62828; width: 100%; }
+.sumario ol { list-style: none; padding: 0; margin: 0; }
+.sumario li { margin: 0; }
+.sumario li.n2 { font-weight: 650; color: #0f1f3d; margin-top: 2.6mm; font-size: 10pt; }
+.sumario li.n3 { padding-left: 8mm; font-size: 8.6pt; color: #4b5563; margin-top: 0.6mm; }
+.sumario a { color: inherit; display: block; }
+.sumario a::after { content: leader(dotted) target-counter(attr(href url), page); color: #6b7280; font-weight: 500; }
+
+/* ---------- capítulos ---------- */
+h2 { break-before: page; string-set: capitulo attr(data-cab); bookmark-label: attr(data-marca); font: 800 21pt/1.15 "Inter Display", "Inter"; color: #0f1f3d;
+     margin: 0 0 7mm 0; padding: 0 0 3.5mm 0; border-bottom: 0.5mm solid #e5e7eb; position: relative; bookmark-level: 1; }
+h2 .num { display: block; font: 700 9pt "Inter"; color: #c62828; letter-spacing: 1.2pt; text-transform: uppercase; margin-bottom: 2mm; }
+h3 { font: 700 12pt "Inter"; color: #1e3a8a; margin: 6.5mm 0 2.5mm 0; break-after: avoid; bookmark-level: 2; }
+h4 { font: 700 10pt "Inter"; margin: 4mm 0 2mm 0; break-after: avoid; }
+h2 + p { font-size: 10.2pt; color: #374151; }
+
+/* ---------- figuras ---------- */
+figure { margin: 4mm 0 5.5mm 0; break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; max-height: 118mm; border: 0.25mm solid #d1d5db; border-radius: 1.5mm; box-shadow: 0 1mm 3mm rgba(15,23,42,0.12); }
+figure.pequena img { max-width: 62%; }
+figure.media img { max-width: 82%; }
+figcaption { font-size: 8pt; color: #6b7280; margin-top: 2.2mm; line-height: 1.4; text-align: center; }
+figcaption b { color: #1e3a8a; }
+p.legenda { font-size: 8pt; color: #6b7280; font-style: italic; }
+
+/* ---------- tabelas ---------- */
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm 0; font-size: 8.7pt; break-inside: auto; }
+thead { display: table-header-group; }
+th { background: #0f1f3d; color: white; text-align: left; font-weight: 650; padding: 1.8mm 2.5mm; }
+td { padding: 1.6mm 2.5mm; border-bottom: 0.25mm solid #e5e7eb; vertical-align: top; }
+tr:nth-child(even) td { background: #f8fafc; }
+tr { break-inside: avoid; }
+
+/* ---------- avisos (blockquote) ---------- */
+blockquote { margin: 4mm 0; padding: 3mm 4.5mm; background: #fff7ed; border-left: 1.2mm solid #ea580c; border-radius: 0 2mm 2mm 0; break-inside: avoid; color: #431407; }
+blockquote p:last-child { margin-bottom: 0; }
+
+/* ---------- apresentação ---------- */
+.apresentacao h2 .num { display: none; }
+.caixa-versao { margin-top: 6mm; border: 0.3mm solid #c7d2fe; background: #eef2ff; border-radius: 2mm; padding: 4mm 5mm; font-size: 9pt; break-inside: avoid; }
+.caixa-versao b { color: #1e3a8a; }

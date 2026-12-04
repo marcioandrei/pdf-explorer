@@ -504,7 +504,7 @@ class ViewerPanel(QWidget):
         z = max(0.25, min(4.0, z))
         if not keep_fit:
             self.fit = None
-        if abs(z - self.zoom) < 0.002 and self.pages and self.pages[0].width() == self.page_size(0).width():
+        if abs(z - self.zoom) < 0.002 and self.pages and self.pages[0].size() == self.page_size(0):
             if self._pending_page is not None:
                 page = self._pending_page
                 QTimer.singleShot(0, lambda: self._after_zoom(page))

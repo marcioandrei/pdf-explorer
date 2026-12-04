@@ -130,7 +130,7 @@ Mudanças em relação ao pedido original, e por quê:
   - Os backups automáticos mais antigos são apagados sozinhos. Os feitos à mão (**Fazer backup agora**) e os feitos antes de restaurar nunca são apagados.
 - **Restaurar um backup**: escolha o `.zip`. Antes de restaurar, o programa guarda o estado atual num backup "antes-de-restaurar" (dá para voltar atrás). Depois ele troca o banco, recoloca as notas do backup e abre de novo.
 - **Executável menor**: veja "Como gerar o executável". Basta rodar o `build.bat` de novo.
-- A janela **Sobre** mostra a versão (0.4.0) e a data do último backup.
+- A janela **Sobre** mostra a versão e a data do último backup.
 
 
 ## O que a fase 4E acrescenta
@@ -190,3 +190,13 @@ Mudanças em relação ao pedido original, e por quê:
 - O download confere o tamanho e o MD5 de cada arquivo e só ativa a voz quando os dois arquivos chegaram inteiros (enquanto baixa, ficam como `.part`).
 - Se a voz removida estiver em uso, a leitura para e o programa passa para outra voz.
 - Arquivo novo: `src\pdfexplorer\voice_download.py`. Alterados: `piper_engine.py`, `tts.py`, `viewer_panel.py`, `MANUAL.md`/`.pdf`.
+
+## Versão 0.5.0: direitos autorais, versão do produto e manual novo (04/12/2026)
+
+- **Versão do produto 0.5.0**, definida num só lugar (`src/pdfexplorer/__init__.py`, junto com o aviso de direitos autorais). Ela aparece:
+  - no **título da janela**: "pdf-explorer 0.5.0 — Prof. Dr Márcio Andrei Guimarães";
+  - na janela **Sobre**: versão, "Direitos autorais © 2026 Prof. Dr Márcio Andrei Guimarães" e um resumo da licença AGPL-3.0;
+  - nas **Propriedades do `Pdf explorer.exe`** (botão direito › Propriedades › Detalhes): versão do produto, versão do arquivo, direitos autorais e descrição. O `pdf-explorer.spec` lê esses dados do `__init__.py` ao gerar o executável.
+- **Manual refeito** (`MANUAL.md` e `MANUAL.pdf`), com 22 capítulos e 39 capturas de tela do programa, incluindo uma figura que apresenta os painéis A, B, C e D. O PDF tem capa, folha de rosto, sumário com páginas, marcadores (índice lateral do leitor de PDF), cabeçalho com o capítulo e rodapé com a página. As imagens ficam em `manual/imagens`.
+- Para gerar o PDF de novo depois de mudar o `MANUAL.md`: `python tools/manual/gerar_pdf.py` (precisa de pandoc e WeasyPrint). Os roteiros que montam a biblioteca de exemplo e tiram as capturas estão em `tools/manual/capturas`.
+- **Correção:** em algumas larguras de janela, ao abrir um PDF no zoom "Largura da página", as páginas apareciam achatadas (o zoom calculado ficava quase igual a 100% e o tamanho das páginas não era aplicado). Agora o leitor confere a largura e a altura.

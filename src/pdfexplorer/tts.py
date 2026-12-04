@@ -1,7 +1,8 @@
-"""Leitura em voz alta (texto para fala) com as vozes instaladas no Windows, sem internet.
+"""Leitura em voz alta (texto para fala), sem internet.
 
-Usa o QtTextToSpeech. No Windows há dois mecanismos: "winrt" (vozes modernas do Windows 10/11,
-como Microsoft Maria e Microsoft Daniel em português do Brasil) e "sapi" (vozes clássicas).
+Mecanismos: "piper" (vozes neurais Piper, modelos na pasta Vozes; ver piper_engine.py) e, pelo
+QtTextToSpeech, "winrt" (vozes modernas do Windows 10/11, como Microsoft Maria e Microsoft Daniel
+em português do Brasil) e "sapi" (vozes clássicas do Windows).
 O texto é lido frase por frase; cada frase guarda de onde veio na página (índices de caracteres
 do leitor), para o painel do PDF poder destacar o que está sendo lido.
 """
@@ -10,7 +11,9 @@ import re
 from PySide6.QtCore import QLocale, QObject, QTimer, Signal
 from PySide6.QtTextToSpeech import QTextToSpeech
 
-ENGINE_NAMES = {"winrt": "Windows (vozes modernas)", "sapi": "Windows SAPI (vozes clássicas)",
+from . import piper_engine
+
+ENGINE_NAMES = {"piper": "Piper (vozes neurais)", "winrt": "Windows (vozes modernas)", "sapi": "Windows SAPI (vozes clássicas)",
                 "speechd": "Speech Dispatcher", "mock": "Teste (sem som)"}
 RATES = [(-0.6, "Muito lenta"), (-0.3, "Lenta"), (0.0, "Normal"), (0.25, "Rápida"),
          (0.5, "Muito rápida"), (0.8, "Máxima")]
@@ -21,7 +24,9 @@ _SENTENCE_END = re.compile(r"[.!?…]['\"”’)\]]*\s")
 def engines():
     """Mecanismos disponíveis, o preferido primeiro (o de teste fica de fora)."""
     found = [e for e in QTextToSpeech.availableEngines() if e != "mock"]
-    order = {"winrt": 0, "sapi": 1}
+    if piper_engine.available():
+        found.append("piper")
+    order = {"piper": 0, "winrt": 1, "sapi": 2}
     return sorted(found, key=lambda e: order.get(e, 2))
 
 
@@ -99,15 +104,21 @@ class SpeechReader(QObject):
         self._resume_pos = None   # pausa emulada (mecanismo sem pausa): recomeça a frase
         self._say_id = 0
         self._voices = None
+        self._other_voices = {}
 
     # ---------- mecanismo e vozes ----------
     def engine(self):
         if self.tts is None:
-            avail = QTextToSpeech.availableEngines()
+            avail = list(QTextToSpeech.availableEngines()) + (["piper"] if piper_engine.available() else [])
             name = self.settings["tts_engine"]
             if name not in avail:
-                name = (engines() or [""])[0]
-            self.tts = QTextToSpeech(name, self) if name else QTextToSpeech(self)
+                # padrão: Piper, se houver alguma voz na pasta Vozes; senão as vozes do Windows
+                engs = [e for e in engines() if e != "piper" or piper_engine.find_voices()]
+                name = (engs or [""])[0]
+            if name == "piper":
+                self.tts = piper_engine.PiperSpeech(self)
+            else:
+                self.tts = QTextToSpeech(name, self) if name else QTextToSpeech(self)
             self.tts.stateChanged.connect(self._on_state)
             self.tts.errorOccurred.connect(lambda _r, msg: self._fail(msg))
             try:
@@ -126,6 +137,8 @@ class SpeechReader(QObject):
         self.settings["tts_engine"] = name
         self.settings["tts_voice"] = ""
         if self.tts is not None:
+            if hasattr(self.tts, "shutdown"):
+                self.tts.shutdown()
             self.tts.deleteLater()
             self.tts = None
         self._voices = None
@@ -169,6 +182,47 @@ class SpeechReader(QObject):
             return        # sem voz em português: fica a voz padrão do Windows
         self.tts.setLocale(voice.locale())
         self.tts.setVoice(voice)
+
+    def voice_groups(self):
+        """[(mecanismo, [vozes])] de todos os mecanismos, para o menu Voz."""
+        groups = []
+        cur = self.engine_name()
+        for e in engines():
+            if e == cur:
+                groups.append((e, self.voices()))
+            elif e == "piper":
+                groups.append((e, piper_engine.find_voices()))
+            else:
+                if e not in self._other_voices:
+                    t = QTextToSpeech(e)
+                    seen, vs = set(), []
+                    for loc in t.availableLocales():
+                        t.setLocale(loc)
+                        for v in t.availableVoices():
+                            if (v.name(), v.locale().name()) not in seen:
+                                seen.add((v.name(), v.locale().name())); vs.append(v)
+                    t.deleteLater()
+                    self._other_voices[e] = vs
+                groups.append((e, self._other_voices[e]))
+        return groups
+
+    def choose(self, engine, voice):
+        """Escolhe a voz, trocando de mecanismo se for preciso."""
+        if engine != self.engine_name():
+            # troca de mecanismo no meio da leitura: continua da mesma frase com a voz nova
+            snap = None
+            if self.state != "idle":
+                snap = (self._source, self._page, self._last_page, self._queue, self._pos)
+            self.set_engine(engine)
+            match = next((v for v in self.voices() if v.name() == voice.name()), None)
+            if match is not None:
+                self.set_voice(match)
+            if snap:
+                self._source, self._page, self._last_page, self._queue, self._pos = snap
+                self._set_state("speaking")
+                self._speak_current()
+            return
+        self.set_voice(voice)
 
     def current_voice_name(self):
         return self.engine().voice().name()
@@ -290,7 +344,10 @@ class SpeechReader(QObject):
             self.segmentStarted.emit(self._page, a, b)
         self._waiting, self._spoken = True, False
         self._say_id += 1
-        self.engine().say(text)
+        tts = self.engine()
+        tts.say(text)
+        if hasattr(tts, "prefetch") and self._pos + 1 < len(self._queue):
+            tts.prefetch(self._queue[self._pos + 1][0])
 
     def _on_state(self, st):
         if st == QTextToSpeech.State.Speaking:

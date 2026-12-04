@@ -49,7 +49,8 @@ Pdf explorer\
 ├── PDFS\           PDFs copiados ou movidos para o explorador
 ├── Sqlite\         pdf-explorer.db (catálogo, pastas, tags, anotações, configurações)
 ├── Backups\        backups .zip (criada no primeiro backup)
-└── OCR\tessdata\   idiomas do OCR (português e inglês já incluídos)
+├── OCR\tessdata\   idiomas do OCR (português e inglês já incluídos)
+└── Vozes\         vozes Piper da leitura em voz alta (.onnx + .onnx.json)
 ```
 
 ### 1.2 Levar no pendrive
@@ -208,16 +209,18 @@ O botão 🖼 **Extrair imagens do PDF** salva todas as imagens do PDF numa past
 
 ### 4.6 Ler em voz alta
 
-O programa lê o PDF em voz alta com as vozes instaladas no Windows, **sem internet**. A frase que está sendo lida fica destacada em verde (e a palavra em amarelo, quando a voz informa a palavra), e a página rola sozinha acompanhando a leitura.
+O programa lê o PDF em voz alta **sem internet**, com as vozes neurais **Piper** (mais naturais, já incluídas) ou com as vozes instaladas no Windows. A frase que está sendo lida fica destacada em verde (e a palavra em amarelo, quando a voz informa a palavra), e a página rola sozinha acompanhando a leitura.
 
 - 🔊 **Ler em voz alta** (ou **F5**): lê a partir do começo da página atual e segue pelas páginas seguintes. Se houver texto selecionado, lê só a seleção.
 - **❚❚ / ▶** (ou **F5** de novo): pausa e continua.
 - **■** (ou **Shift+F5**): para a leitura.
 - **Botão direito na página › Ler em voz alta a partir daqui**: começa na frase onde você clicou.
 - **Botão direito num destaque ou sublinhado › Ler em voz alta**: lê só aquele trecho.
-- A setinha ao lado do 🔊 abre o menu com **Ler só a página atual**, **Voz**, **Velocidade** e **Mecanismo de voz**. A escolha fica guardada.
+- A setinha ao lado do 🔊 abre o menu com **Ler só a página atual**, **Voz** e **Velocidade**. O menu **Voz** mostra as vozes Piper e as do Windows juntas; a escolha fica guardada.
 
-A voz padrão é a **Maria** (português do Brasil), quando ela está instalada. Para instalar ou conferir vozes: Configurações do Windows › Hora e idioma › Fala › Vozes › **Adicionar vozes** › Português (Brasil). Depois feche e abra o pdf-explorer.
+**Vozes Piper.** A voz padrão é a **Faber** (Piper, português do Brasil), que fica na pasta `Vozes`. Ela soa mais natural que as vozes do Windows; com ela, o destaque da palavra é uma estimativa (acompanha o tempo da fala). Para acrescentar outras vozes Piper, baixe os dois arquivos da voz (`.onnx` e `.onnx.json`) em <https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR> e copie para a pasta `Vozes`; depois abra o programa de novo.
+
+**Vozes do Windows.** A Maria (português do Brasil) costuma vir com o Windows. Para instalar ou conferir: Configurações do Windows › Hora e idioma › Fala › Vozes › **Adicionar vozes** › Português (Brasil). Depois feche e abra o pdf-explorer.
 
 PDFs escaneados precisam de **OCR** antes (seção 6): a leitura usa o texto reconhecido. Páginas sem texto são puladas.
 
@@ -632,7 +635,7 @@ Diminua o contexto para 8 mil tokens, ou use um modelo menor. O aviso "parte no 
 É o cache de ícones do Windows; some depois de reiniciar o computador.
 
 **A leitura em voz alta não fala ou a voz em português não aparece.**
-Instale a voz em Configurações do Windows › Hora e idioma › Fala › Adicionar vozes › Português (Brasil) e abra o programa de novo. Se mesmo assim ela não aparecer no menu **Voz**, troque o **Mecanismo de voz** no mesmo menu (as vozes clássicas do Windows ficam no mecanismo SAPI).
+Instale a voz em Configurações do Windows › Hora e idioma › Fala › Adicionar vozes › Português (Brasil) e abra o programa de novo. O menu **Voz** lista as vozes do Windows em dois grupos (modernas e SAPI); procure nos dois. Para as vozes Piper, confira se os dois arquivos da voz (`.onnx` e `.onnx.json`) estão na pasta `Vozes`.
 
 **Apaguei algo por engano.**
 Use **Backup › Restaurar um backup...** e escolha um backup anterior. O estado atual fica guardado como "antes-de-restaurar".
@@ -653,4 +656,4 @@ Para testar sem gerar o `.exe`, rode `executar-dev.bat` (depois de rodar o `buil
 
 ## Créditos e licença
 
-pdf-explorer é software livre sob a **GNU Affero General Public License v3.0** (AGPL-3.0). Usa PyMuPDF/MuPDF (AGPL-3.0), PySide6/Qt (LGPL-3.0), python-docx (MIT), Vditor (MIT), highlight.js (BSD-3-Clause) e tessdata do Tesseract (Apache-2.0).
+pdf-explorer é software livre sob a **GNU Affero General Public License v3.0** (AGPL-3.0). Usa PyMuPDF/MuPDF (AGPL-3.0), PySide6/Qt (LGPL-3.0), python-docx (MIT), Vditor (MIT), highlight.js (BSD-3-Clause), tessdata do Tesseract (Apache-2.0), Piper (GPL-3.0, com espeak-ng, GPL-3.0), ONNX Runtime (MIT) e NumPy (BSD-3-Clause). A voz Faber vem do projeto Piper Voices; a licença está no cartão da voz (MODEL_CARD) em huggingface.co/rhasspy/piper-voices.

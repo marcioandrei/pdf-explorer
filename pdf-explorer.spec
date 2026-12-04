@@ -18,7 +18,7 @@ EXCLUDE_MODULES = [
     "PySide6.QtLocation", "PySide6.QtSql", "PySide6.QtTest", "PySide6.QtDesigner", "PySide6.QtHelp",
     "PySide6.QtUiTools", "PySide6.QtBluetooth", "PySide6.QtNfc", "PySide6.QtSerialPort",
     "PySide6.QtSensors", "PySide6.QtRemoteObjects", "PySide6.QtScxml", "PySide6.QtStateMachine",
-    "PySide6.QtTextToSpeech", "PySide6.QtSpatialAudio", "PySide6.QtWebSockets", "PySide6.QtWebView",
+    "PySide6.QtSpatialAudio", "PySide6.QtWebSockets", "PySide6.QtWebView",
     "PySide6.QtHttpServer", "PySide6.QtCanvasPainter",
     "pymupdf.layout",          # análise de layout por IA do PyMuPDF (~50 MB de modelos); o programa não usa
 ]
@@ -26,11 +26,11 @@ EXCLUDE_MODULES = [
 # Bibliotecas do Qt que nenhuma parte usada do programa carrega (conferido pelas dependências do
 # Qt WebEngine, do QtPdf e dos plugins). Nome sem "Qt6", sem "lib" e sem extensão.
 UNUSED_QT = (
-    r"3D\w*|Charts\w*|DataVisualization\w*|Graphs\w*|Labs\w*|Location\w*|Multimedia\w*|PdfQuick|"
+    r"3D\w*|Charts\w*|DataVisualization\w*|Graphs\w*|Labs\w*|Location\w*|MultimediaQuick|MultimediaWidgets|PdfQuick|"
     r"PositioningQuick|QmlCore|QmlDesignSupport|QmlLocalStorage|QmlNetwork|QmlXmlListModel|"
     r"Quick3D\w*|QuickControls2\w*|QuickDialogs2\w*|QuickEffects|QuickLayouts|QuickParticles|"
     r"QuickShapes\w*|QuickTemplates2|QuickTest|QuickTimeline\w*|QuickVectorImage\w*|RemoteObjects\w*|"
-    r"Scxml\w*|Sensors\w*|SerialPort|ShaderTools|SpatialAudio|Sql|StateMachine\w*|Test|TextToSpeech|"
+    r"Scxml\w*|Sensors\w*|SerialPort|ShaderTools|SpatialAudio|Sql|StateMachine\w*|Test|"
     r"VirtualKeyboardSettings|WaylandCompositor\w*|WebChannelQuick|WebEngineQuick\w*|WebSockets|"
     r"WebView\w*|Bluetooth|Nfc|HttpServer|Designer\w*|Help|UiTools"
 )

@@ -8,8 +8,8 @@ import pymupdf
 from PySide6.QtPdf import QPdfDocument, QPdfPageRenderer
 from PySide6.QtCore import QPoint, QRect, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtCore import QPointF
-from PySide6.QtGui import (QAction, QActionGroup, QBrush, QColor, QIcon, QImage, QPainter, QPainterPath,
-                           QPen, QPixmap, QPolygonF)
+from PySide6.QtGui import (QAction, QActionGroup, QBrush, QColor, QIcon, QImage, QKeySequence, QPainter,
+                           QPainterPath, QPen, QPixmap, QPolygonF, QShortcut)
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QDialog, QDialogButtonBox,
                                QFileDialog, QFormLayout, QHBoxLayout, QInputDialog, QLabel,
                                QListWidget, QListWidgetItem, QMenu, QMessageBox, QProgressBar,
@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QDialog, Q
                                QToolTip, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from .icons import color_dot, exit_icon, glyph_icon
+from . import tts as speech
 
 PX_PER_PT = 96 / 72   # zoom 100% = tamanho real na tela
 GAP = 12
@@ -65,6 +66,17 @@ class PageWidget(QWidget):
                 color.setAlpha(90)
                 for r in v.selection_rects(self.index, a, b):
                     p.fillRect(r, color)
+        if v.tts_mark and v.tts_mark[0] == self.index:
+            # trecho sendo lido em voz alta: frase em verde claro, palavra atual mais forte
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(76, 175, 80, 55))
+            for r in v.selection_rects(self.index, v.tts_mark[1], v.tts_mark[2]):
+                p.drawRoundedRect(r.adjusted(-1, -1, 1, 1), 2, 2)
+            if v.tts_word and v.tts_word[0] == self.index:
+                p.setBrush(QColor(255, 193, 7, 120))
+                for r in v.selection_rects(self.index, v.tts_word[1], v.tts_word[2]):
+                    p.drawRoundedRect(r.adjusted(-1, -1, 1, 1), 2, 2)
+            p.setBrush(Qt.NoBrush)
         if self.drag_rect is not None:
             color = QColor(v.selection_color())
             p.setPen(QPen(color, 2, Qt.DashLine))
@@ -295,6 +307,7 @@ class ViewerPanel(QWidget):
         self.ocr_cancel = tb2.addAction(glyph_icon("■"), "Parar o OCR", self.cancel_ocr)
         self.ocr_cancel.setVisible(False)
         self.ocr_job = None
+        self._build_tts_tools(tb2)
         self.ocr = {}                # página -> caracteres reconhecidos pelo OCR
         self.refresh_categories()
 
@@ -381,6 +394,7 @@ class ViewerPanel(QWidget):
         self.close_act.setEnabled(True)
         self.extract_act.setEnabled(True)
         self.ocr_act.setEnabled(self.ocr_job is None)
+        self.tts_read_act.setEnabled(True)
         self._building = True
         self.pages = [PageWidget(self, i, self.container) for i in range(self.doc.page_count)]
         for w in self.pages:
@@ -396,6 +410,7 @@ class ViewerPanel(QWidget):
         self._build_sidebar()
 
     def close_doc(self):
+        self.stop_reading()
         for w in self.pages:
             w.hide(); self.vbox.removeWidget(w); w.deleteLater()
         self.pages = []
@@ -412,6 +427,7 @@ class ViewerPanel(QWidget):
         self.close_act.setEnabled(False)
         self.extract_act.setEnabled(False)
         self.ocr_act.setEnabled(False)
+        self.tts_read_act.setEnabled(False)
         self.ocr = {}
         self.pdf_id = None
         self.annots = {}
@@ -1012,6 +1028,9 @@ class ViewerPanel(QWidget):
     def annotation_menu(self, page, pos, global_pos):
         a = self.annotation_at(page, pos)
         if not a:
+            m = QMenu(self)
+            self._add_read_actions(m, page, pos)
+            m.exec(global_pos)
             return
         m = QMenu(self)
         title = m.addAction(KIND_NAMES.get(a["kind"], "Anotação") + (f" · {a['category']}" if a["category"] else ""))
@@ -1020,6 +1039,7 @@ class ViewerPanel(QWidget):
         m.addAction("Enviar para a nota", lambda: self.send_to_note(a))
         if a["text"]:
             m.addAction("Copiar texto", lambda: QApplication.clipboard().setText(a["text"]))
+            m.addAction(glyph_icon("🔊"), "Ler em voz alta", lambda: self.read_annotation(a))
         m.addAction("Editar comentário..." if a["kind"] != "sticky" else "Editar nota adesiva...",
                     lambda: self.edit_comment(a))
         cat = m.addMenu("Categoria")
@@ -1173,6 +1193,241 @@ class ViewerPanel(QWidget):
             self.flash = None
             self.pages[page].update()
         self.flash = None
+
+    # ---------- leitura em voz alta ----------
+    def _build_tts_tools(self, tb):
+        tb.addSeparator()
+        self.tts_mark = None          # (página, início, fim) da frase sendo lida
+        self.tts_word = None          # (página, início, fim) da palavra sendo lida
+        self._tts_spoke = False
+        self.reader = speech.SpeechReader(self.settings, self)
+        self.reader.stateChanged.connect(self._tts_state)
+        self.reader.segmentStarted.connect(self._tts_segment)
+        self.reader.wordStarted.connect(self._tts_word)
+        self.reader.pageStarted.connect(self._tts_page)
+        self.reader.finished.connect(self._tts_finished)
+        self.reader.error.connect(self._tts_error)
+        self.tts_read_act = QAction(glyph_icon("🔊"), "Ler em voz alta a partir da página atual (F5)", self)
+        self.tts_read_act.triggered.connect(self.read_aloud)
+        self.tts_read_act.setEnabled(False)
+        btn = QToolButton()
+        btn.setDefaultAction(self.tts_read_act)
+        btn.setPopupMode(QToolButton.MenuButtonPopup)
+        menu = QMenu(btn)
+        menu.aboutToShow.connect(lambda: self._fill_tts_menu(menu))
+        btn.setMenu(menu)
+        tb.addWidget(btn)
+        self.tts_pause_act = tb.addAction(glyph_icon("❚❚"), "Pausar a leitura (F5)", self.reader.toggle_pause)
+        self.tts_pause_act.setEnabled(False)
+        self.tts_stop_act = tb.addAction(glyph_icon("■"), "Parar a leitura (Shift+F5)", self.stop_reading)
+        self.tts_stop_act.setEnabled(False)
+        self.tts_label = QLabel()
+        self.tts_label.setStyleSheet("color: #2e7d32; padding: 0 4px;")
+        self.tts_label_act = tb.addWidget(self.tts_label)
+        self.tts_label_act.setVisible(False)
+        for keys, fn in (("F5", self._tts_shortcut), ("Shift+F5", self.stop_reading)):
+            sc = QShortcut(QKeySequence(keys), self)
+            sc.setContext(Qt.WindowShortcut)
+            sc.activated.connect(fn)
+
+    def _fill_tts_menu(self, m):
+        m.clear()
+        has_doc = self.doc is not None
+        a = m.addAction("Ler a partir da página atual", self.read_from_current_page)
+        a.setEnabled(has_doc)
+        a = m.addAction("Ler só a página atual", self.read_current_page_only)
+        a.setEnabled(has_doc)
+        a = m.addAction("Ler o trecho selecionado", self.read_selection)
+        a.setEnabled(has_doc and bool(self.selection_ranges()))
+        m.addSeparator()
+        vm = m.addMenu("Voz")
+        try:
+            voices = self.reader.voices()
+            current = self.reader.current_voice_name()
+        except Exception:  # noqa: BLE001
+            voices, current = [], ""
+        if not voices:
+            vm.addAction("Nenhuma voz encontrada").setEnabled(False)
+        for v in voices:
+            loc = v.locale()
+            lang = loc.nativeLanguageName() or loc.name()
+            terr = loc.nativeTerritoryName()
+            act = vm.addAction(f"{v.name()} — {lang}" + (f" ({terr})" if terr else ""),
+                               lambda v=v: self.reader.set_voice(v))
+            act.setCheckable(True); act.setChecked(v.name() == current)
+        rm = m.addMenu("Velocidade")
+        cur = float(self.settings["tts_rate"])
+        best = min(speech.RATES, key=lambda r: abs(r[0] - cur))[0]
+        for rate, name in speech.RATES:
+            act = rm.addAction(name, lambda r=rate: self.reader.set_rate(r))
+            act.setCheckable(True); act.setChecked(rate == best)
+        engs = speech.engines()
+        if len(engs) > 1:
+            em = m.addMenu("Mecanismo de voz")
+            try:
+                cur_e = self.reader.engine_name()
+            except Exception:  # noqa: BLE001
+                cur_e = ""
+            for e in engs:
+                act = em.addAction(speech.ENGINE_NAMES.get(e, e), lambda e=e: self.reader.set_engine(e))
+                act.setCheckable(True); act.setChecked(e == cur_e)
+        m.addSeparator()
+        m.addAction("Como instalar mais vozes...", self._tts_help)
+
+    def _tts_help(self):
+        QMessageBox.information(
+            self, "Vozes do Windows",
+            "A leitura usa as vozes instaladas no Windows e funciona sem internet.\n\n"
+            "Para instalar ou conferir as vozes em português:\n"
+            "Configurações do Windows → Hora e idioma → Fala → Vozes → Adicionar vozes "
+            "(procure \"Português (Brasil)\").\n\n"
+            "Depois de instalar, feche e abra o pdf-explorer e escolha a voz no menu da seta "
+            "ao lado do botão 🔊. Se uma voz não aparecer, troque o \"Mecanismo de voz\" no mesmo menu.")
+
+    def _tts_shortcut(self):
+        if self.reader.state == "idle":
+            if self.doc is not None:
+                self.read_aloud()
+        else:
+            self.reader.toggle_pause()
+
+    def read_aloud(self):
+        """Botão 🔊: continua se estiver pausado; senão lê a seleção (se houver) ou a partir da página atual."""
+        if self.reader.state == "paused":
+            self.reader.resume()
+        elif self.selection_ranges():
+            self.read_selection()
+        else:
+            self.read_from_current_page()
+
+    def read_from_current_page(self):
+        if self.doc:
+            self._start_reading(self.current_page(), 0)
+
+    def read_current_page_only(self):
+        if self.doc:
+            p = self.current_page()
+            self._start_reading(p, 0, p, None)
+
+    def read_selection(self):
+        ranges = self.selection_ranges()
+        if self.doc and ranges:
+            self._start_reading(ranges[0][0], ranges[0][1], ranges[-1][0], ranges[-1][2])
+
+    def read_from(self, page, pos):
+        if self.doc:
+            self._start_reading(page, self.char_boundary_at(page, pos))
+
+    def read_annotation(self, a):
+        if a.get("kind") in ("highlight", "underline") and a.get("geometry") and self.doc:
+            # lê o trecho destacado direto da página, para poder acompanhar com o destaque verde
+            page, chars = a["page"], self.page_chars(a["page"])
+            inside = [n for n, c in enumerate(chars)
+                      if any(r[0] - 1 <= (c[0] + c[2]) / 2 <= r[2] + 1 and r[1] - 1 <= (c[1] + c[3]) / 2 <= r[3] + 1
+                             for r in a["geometry"])]
+            if inside:
+                self._start_reading(page, inside[0], page, inside[-1] + 1)
+                return
+        self._tts_spoke = True
+        self.reader.start_text(a.get("text") or "")
+
+    def _add_read_actions(self, m, page, pos):
+        has_text = bool(self.page_chars(page))
+        a = m.addAction(glyph_icon("🔊"), "Ler em voz alta a partir daqui", lambda: self.read_from(page, pos))
+        a.setEnabled(has_text)
+        if self.selection_ranges():
+            m.addAction("Ler o trecho selecionado", self.read_selection)
+        if self.reader.state != "idle":
+            m.addAction("Parar a leitura", self.stop_reading)
+        if not has_text:
+            m.addAction("Esta página não tem texto: use o OCR primeiro").setEnabled(False)
+
+    def _start_reading(self, first_page, first_char, last_page=None, last_char=None):
+        n = self.doc.page_count
+
+        def source(p):
+            if p >= n or (last_page is not None and p > last_page):
+                return None
+            start = first_char if p == first_page else 0
+            end = last_char if p == last_page else None
+            return speech.segments_from_chars(self.page_chars(p), start, end)
+
+        self._tts_spoke = False
+        self.reader.start(source, first_page, last_page)
+
+    def stop_reading(self):
+        if getattr(self, "reader", None) is not None and self.reader.state != "idle":
+            self.reader.stop()
+        self._tts_clear()
+
+    def _tts_clear(self):
+        old = self.tts_mark
+        self.tts_mark = self.tts_word = None
+        if old and old[0] < len(self.pages):
+            self.pages[old[0]].update()
+
+    def _tts_state(self, st):
+        reading = st != "idle"
+        self.tts_pause_act.setEnabled(reading)
+        self.tts_stop_act.setEnabled(reading)
+        if st == "paused":
+            self.tts_pause_act.setIcon(glyph_icon("▶"))
+            self.tts_pause_act.setToolTip("Continuar a leitura (F5)")
+            self.tts_label.setText("Pausado")
+        else:
+            self.tts_pause_act.setIcon(glyph_icon("❚❚"))
+            self.tts_pause_act.setToolTip("Pausar a leitura (F5)")
+        self.tts_label_act.setVisible(reading)
+
+    def _tts_page(self, page):
+        self.tts_label.setText(f"Lendo p. {page + 1}")
+
+    def _tts_segment(self, page, a, b):
+        self._tts_spoke = True
+        old = self.tts_mark
+        self.tts_mark, self.tts_word = (page, a, b), None
+        if old and old[0] != page and old[0] < len(self.pages):
+            self.pages[old[0]].update()
+        if page < len(self.pages):
+            self.pages[page].update()
+            self._tts_follow(page, a, b)
+
+    def _tts_word(self, page, a, b):
+        self.tts_word = (page, a, b)
+        if page < len(self.pages):
+            self.pages[page].update()
+
+    def _tts_follow(self, page, a, b):
+        """Rola a página para a frase lida ficar visível (a não ser que o usuário esteja arrastando)."""
+        if self._pan_origin is not None or self._drag_page is not None:
+            return
+        rects = self.selection_pdf_rects(page, a, b)
+        if not rects:
+            return
+        s = self.zoom * PX_PER_PT
+        w = self.pages[page]
+        top = w.y() + int(min(r[1] for r in rects) * s)
+        bottom = w.y() + int(max(r[3] for r in rects) * s)
+        bar = self.scroll.verticalScrollBar()
+        vh = self.scroll.viewport().height()
+        if top < bar.value() + vh * 0.08 or bottom > bar.value() + vh * 0.85:
+            bar.setValue(max(0, top - vh // 4))
+
+    def _tts_finished(self, completed):
+        self._tts_clear()
+        if completed and not self._tts_spoke:
+            QMessageBox.information(
+                self, "Leitura em voz alta",
+                "Não encontrei texto para ler aqui. Se o PDF é escaneado (imagem), rode o OCR "
+                "primeiro (botão OCR) e tente de novo.")
+
+    def _tts_error(self, msg):
+        self._tts_clear()
+        QMessageBox.warning(
+            self, "Leitura em voz alta",
+            f"Não foi possível ler em voz alta.\n\n{msg}\n\n"
+            "Confira se há alguma voz instalada no Windows (menu da seta ao lado do botão 🔊 → "
+            "\"Como instalar mais vozes...\") ou troque o mecanismo de voz no mesmo menu.")
 
     # ---------- extrair imagens ----------
     def extract_images(self):

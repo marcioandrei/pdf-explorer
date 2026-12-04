@@ -206,6 +206,21 @@ Essas duas ferramentas aparecem tanto na barra do leitor (Copiar texto / Copiar 
 
 O botão 🖼 **Extrair imagens do PDF** salva todas as imagens do PDF numa pasta que você escolhe, com nomes como `nome-do-pdf_p003_01.jpg`.
 
+### 4.6 Ler em voz alta
+
+O programa lê o PDF em voz alta com as vozes instaladas no Windows, **sem internet**. A frase que está sendo lida fica destacada em verde (e a palavra em amarelo, quando a voz informa a palavra), e a página rola sozinha acompanhando a leitura.
+
+- 🔊 **Ler em voz alta** (ou **F5**): lê a partir do começo da página atual e segue pelas páginas seguintes. Se houver texto selecionado, lê só a seleção.
+- **❚❚ / ▶** (ou **F5** de novo): pausa e continua.
+- **■** (ou **Shift+F5**): para a leitura.
+- **Botão direito na página › Ler em voz alta a partir daqui**: começa na frase onde você clicou.
+- **Botão direito num destaque ou sublinhado › Ler em voz alta**: lê só aquele trecho.
+- A setinha ao lado do 🔊 abre o menu com **Ler só a página atual**, **Voz**, **Velocidade** e **Mecanismo de voz**. A escolha fica guardada.
+
+A voz padrão é a **Maria** (português do Brasil), quando ela está instalada. Para instalar ou conferir vozes: Configurações do Windows › Hora e idioma › Fala › Vozes › **Adicionar vozes** › Português (Brasil). Depois feche e abra o pdf-explorer.
+
+PDFs escaneados precisam de **OCR** antes (seção 6): a leitura usa o texto reconhecido. Páginas sem texto são puladas.
+
 ---
 
 ## 5. Anotações no PDF
@@ -583,6 +598,8 @@ Botão ⚙ (Ctrl+,). As abas são:
 | Ctrl+Shift+S | salvar workspace |
 | Ctrl+, | abrir Configurações |
 | Ctrl + roda do mouse | zoom no leitor |
+| F5 | ler em voz alta / pausar / continuar |
+| Shift+F5 | parar a leitura em voz alta |
 | Duplo clique (ferramenta de texto) | selecionar uma palavra |
 | Ctrl+V na nota | colar imagem |
 | Ctrl + clique (modo código) | seguir o link do callout até o PDF |
@@ -613,6 +630,9 @@ Diminua o contexto para 8 mil tokens, ou use um modelo menor. O aviso "parte no 
 
 **O ícone antigo continua aparecendo no atalho.**
 É o cache de ícones do Windows; some depois de reiniciar o computador.
+
+**A leitura em voz alta não fala ou a voz em português não aparece.**
+Instale a voz em Configurações do Windows › Hora e idioma › Fala › Adicionar vozes › Português (Brasil) e abra o programa de novo. Se mesmo assim ela não aparecer no menu **Voz**, troque o **Mecanismo de voz** no mesmo menu (as vozes clássicas do Windows ficam no mecanismo SAPI).
 
 **Apaguei algo por engano.**
 Use **Backup › Restaurar um backup...** e escolha um backup anterior. O estado atual fica guardado como "antes-de-restaurar".

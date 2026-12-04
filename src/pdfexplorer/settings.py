@@ -58,6 +58,9 @@ DEFAULTS = {
     "startup_tabs": "last",           # last = reabrir os últimos PDFs | blank = abrir em branco
     "ai_ctx_model": {},               # contexto que coube na memória, por modelo (aprendido)
     "ai_ratio": {},                   # caracteres por token medidos, por modelo
+    "tts_engine": "",                 # leitura em voz alta: winrt | sapi (vazio = o melhor disponível)
+    "tts_voice": "",                  # nome da voz (vazio = Maria/português, se houver)
+    "tts_rate": 0.0,                  # velocidade da fala, de -1 (lenta) a 1 (rápida)
 }
 
 IMPORT_MODES = [("ask", "Perguntar sempre"), ("keep", "Manter no local original"),

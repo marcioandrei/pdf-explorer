@@ -1242,47 +1242,47 @@ class ViewerPanel(QWidget):
         m.addSeparator()
         vm = m.addMenu("Voz")
         try:
-            voices = self.reader.voices()
-            current = self.reader.current_voice_name()
+            groups = self.reader.voice_groups()
+            current = (self.reader.engine_name(), self.reader.current_voice_name())
         except Exception:  # noqa: BLE001
-            voices, current = [], ""
-        if not voices:
+            groups, current = [], ("", "")
+        if not any(vs for _e, vs in groups):
             vm.addAction("Nenhuma voz encontrada").setEnabled(False)
-        for v in voices:
-            loc = v.locale()
-            lang = loc.nativeLanguageName() or loc.name()
-            terr = loc.nativeTerritoryName()
-            act = vm.addAction(f"{v.name()} — {lang}" + (f" ({terr})" if terr else ""),
-                               lambda v=v: self.reader.set_voice(v))
-            act.setCheckable(True); act.setChecked(v.name() == current)
+        for eng, vs in groups:
+            if not vs and eng != "piper":
+                continue
+            vm.addSection(speech.ENGINE_NAMES.get(eng, eng))
+            if not vs:
+                vm.addAction("Nenhuma voz na pasta Vozes").setEnabled(False)
+            for v in vs:
+                loc = v.locale()
+                lang = loc.nativeLanguageName() or loc.name()
+                terr = loc.nativeTerritoryName()
+                act = vm.addAction(f"{v.name()} — {lang}" + (f" ({terr})" if terr else ""),
+                                   lambda e=eng, v=v: self.reader.choose(e, v))
+                act.setCheckable(True); act.setChecked((eng, v.name()) == current)
         rm = m.addMenu("Velocidade")
         cur = float(self.settings["tts_rate"])
         best = min(speech.RATES, key=lambda r: abs(r[0] - cur))[0]
         for rate, name in speech.RATES:
             act = rm.addAction(name, lambda r=rate: self.reader.set_rate(r))
             act.setCheckable(True); act.setChecked(rate == best)
-        engs = speech.engines()
-        if len(engs) > 1:
-            em = m.addMenu("Mecanismo de voz")
-            try:
-                cur_e = self.reader.engine_name()
-            except Exception:  # noqa: BLE001
-                cur_e = ""
-            for e in engs:
-                act = em.addAction(speech.ENGINE_NAMES.get(e, e), lambda e=e: self.reader.set_engine(e))
-                act.setCheckable(True); act.setChecked(e == cur_e)
         m.addSeparator()
         m.addAction("Como instalar mais vozes...", self._tts_help)
 
     def _tts_help(self):
         QMessageBox.information(
-            self, "Vozes do Windows",
-            "A leitura usa as vozes instaladas no Windows e funciona sem internet.\n\n"
-            "Para instalar ou conferir as vozes em português:\n"
+            self, "Vozes para a leitura",
+            "A leitura funciona sem internet, com vozes Piper ou com as vozes do Windows.\n\n"
+            "Vozes Piper (neurais, mais naturais): ficam na pasta Vozes, ao lado do programa. "
+            "Cada voz são dois arquivos, .onnx e .onnx.json, baixados de "
+            "huggingface.co/rhasspy/piper-voices (pasta pt/pt_BR). Copie os dois para a pasta Vozes "
+            "e abra o programa de novo.\n\n"
+            "Vozes do Windows: para instalar ou conferir as vozes em português:\n"
             "Configurações do Windows → Hora e idioma → Fala → Vozes → Adicionar vozes "
             "(procure \"Português (Brasil)\").\n\n"
             "Depois de instalar, feche e abra o pdf-explorer e escolha a voz no menu da seta "
-            "ao lado do botão 🔊. Se uma voz não aparecer, troque o \"Mecanismo de voz\" no mesmo menu.")
+            "ao lado do botão 🔊.")
 
     def _tts_shortcut(self):
         if self.reader.state == "idle":
@@ -1427,7 +1427,7 @@ class ViewerPanel(QWidget):
             self, "Leitura em voz alta",
             f"Não foi possível ler em voz alta.\n\n{msg}\n\n"
             "Confira se há alguma voz instalada no Windows (menu da seta ao lado do botão 🔊 → "
-            "\"Como instalar mais vozes...\") ou troque o mecanismo de voz no mesmo menu.")
+            "\"Como instalar mais vozes...\") ou escolha outra voz no mesmo menu.")
 
     # ---------- extrair imagens ----------
     def extract_images(self):

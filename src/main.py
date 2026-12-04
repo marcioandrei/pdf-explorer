@@ -1,5 +1,6 @@
 """Ponto de entrada do pdf-explorer."""
 import multiprocessing
+import os
 import sys
 
 from PySide6.QtGui import QIcon
@@ -28,6 +29,9 @@ def _windows_taskbar_id():
 
 def main():
     multiprocessing.freeze_support()   # necessário para o OCR em processo separado no .exe
+    if sys.platform == "win32":
+        # som das vozes Piper pelo áudio do próprio Windows (o FFmpeg não vai no pacote)
+        os.environ.setdefault("QT_MEDIA_BACKEND", "windows")
     paths.ensure_dirs()
     _windows_taskbar_id()
     app = QApplication(sys.argv)

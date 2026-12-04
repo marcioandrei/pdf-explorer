@@ -21,6 +21,7 @@ NOTAS = BASE / "Notas"
 ANEXOS = NOTAS / "Anexos"
 SQLITE = BASE / "Sqlite"
 OCR = BASE / "OCR"
+VOZES = BASE / "Vozes"     # vozes Piper (.onnx + .onnx.json)
 DB_FILE = SQLITE / "pdf-explorer.db"
 
 
@@ -30,7 +31,7 @@ def app_icon() -> Path:
 
 
 def ensure_dirs() -> None:
-    for d in (PDFS, NOTAS, ANEXOS, SQLITE, OCR):
+    for d in (PDFS, NOTAS, ANEXOS, SQLITE, OCR, VOZES):
         d.mkdir(parents=True, exist_ok=True)
 
 

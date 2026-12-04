@@ -3,18 +3,23 @@
 # Além do padrão, tira do pacote o que o programa não usa, para o executável ficar menor:
 #   - módulos do Qt que vêm junto mas não são usados (3D, gráficos, multimídia, QML/Quick Controls...);
 #   - traduções do Qt e do navegador interno, exceto português e inglês;
-#   - modelos de layout do PyMuPDF e bibliotecas Python que outras bibliotecas puxam "por via das dúvidas" (numpy, Pillow, tkinter...).
+#   - modelos de layout do PyMuPDF e bibliotecas Python que outras bibliotecas puxam "por via das dúvidas" (Pillow, tkinter...);
+#   - do Piper (vozes neurais), os dicionários de pronúncia de idiomas que não sejam português e inglês;
+#   - do Qt Multimedia (usado para tocar o som das vozes), o FFmpeg, que serve só para vídeo e arquivos de mídia.
 import os
 import re
+import sys
+
+from PyInstaller.utils.hooks import collect_data_files
 
 ROOT = os.path.abspath(SPECPATH)
 SRC = os.path.join(ROOT, "src")
 
 EXCLUDE_MODULES = [
-    "numpy", "PIL", "yaml", "tkinter", "_tkinter", "matplotlib", "pandas", "scipy", "IPython",
+    "PIL", "yaml", "tkinter", "_tkinter", "matplotlib", "pandas", "scipy", "IPython",
     "pytest", "setuptools", "pip", "pydoc_data", "lib2to3", "test",
     "PySide6.QtQuick3D", "PySide6.Qt3DCore", "PySide6.Qt3DRender", "PySide6.QtCharts", "PySide6.QtGraphs",
-    "PySide6.QtDataVisualization", "PySide6.QtMultimedia", "PySide6.QtMultimediaWidgets",
+    "PySide6.QtDataVisualization", "PySide6.QtMultimediaWidgets",
     "PySide6.QtLocation", "PySide6.QtSql", "PySide6.QtTest", "PySide6.QtDesigner", "PySide6.QtHelp",
     "PySide6.QtUiTools", "PySide6.QtBluetooth", "PySide6.QtNfc", "PySide6.QtSerialPort",
     "PySide6.QtSensors", "PySide6.QtRemoteObjects", "PySide6.QtScxml", "PySide6.QtStateMachine",
@@ -38,6 +43,12 @@ QT_LIB_RE = re.compile(r"^(lib)?Qt6(" + UNUSED_QT + r")(d)?\.(dll|so(\.\d+)*|dyl
 PYD_RE = re.compile(r"^Qt(" + UNUSED_QT + r")\.(pyd|abi3\.so|pyi)$", re.I)
 KEEP_LANG = re.compile(r"(_pt|_pt_BR|_en)\.qm$|(^|[\\/])(pt-BR|en-US)\.pak$", re.I)
 UNUSED_FILES = re.compile(r"qtwebengine_devtools_resources\.pak$", re.I)
+# FFmpeg: o som das vozes usa o módulo de áudio do Windows (QT_MEDIA_BACKEND=windows, ver main.py)
+FFMPEG_RE = re.compile(r"^(lib)?(avcodec|avformat|avutil|avdevice|avfilter|swresample|swscale)[-.\d]*\.dll$|"
+                       r"^ffmpegmediaplugin\.dll$", re.I)
+# Piper: só português e inglês na pronúncia (espeak-ng); fora os extras de hebraico, árabe, lituano e treino
+PIPER_SKIP = re.compile(r"^piper_tts/(hebrew|tashkeel|lithuanian|train|img|templates)/|"
+                        r"^piper_tts/espeak-ng-data/(?!(pt|en)_dict$)[a-z_]+_dict$")
 
 
 def keep(entry):
@@ -51,6 +62,10 @@ def keep(entry):
         return bool(KEEP_LANG.search(dest))
     if UNUSED_FILES.search(name):
         return False
+    if sys.platform == "win32" and FFMPEG_RE.match(name):
+        return False
+    if PIPER_SKIP.search(dest):
+        return False
     if dest.startswith(("pymupdf/layout/", "pymupdf/mupdf-devel/")):
         return False                                   # modelos de layout e arquivos de compilação do MuPDF
     if "/plugins/qmltooling/" in dest or "/plugins/designer/" in dest or "/plugins/sqldrivers/" in dest:
@@ -63,7 +78,8 @@ a = Analysis(
     pathex=[SRC],
     binaries=[],
     datas=[(os.path.join(SRC, "pdfexplorer", "editor"), "pdfexplorer/editor"),
-           (os.path.join(SRC, "pdfexplorer", "icons"), "pdfexplorer/icons")],
+           (os.path.join(SRC, "pdfexplorer", "icons"), "pdfexplorer/icons")]
+          + collect_data_files("piper_tts"),
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

@@ -170,3 +170,15 @@ Mudanças em relação ao pedido original, e por quê:
 - Palavras hifenizadas no fim da linha ("conhe-" + "cimento") são juntadas antes de ler.
 - `pdf-explorer.spec`: o módulo de voz do Qt (QtTextToSpeech, com os plugins `winrt` e `sapi`) e a biblioteca Qt Multimedia, da qual ele depende, deixaram de ser removidos do pacote. No teste no Linux o pacote cresceu cerca de 3 MB.
 - Arquivo novo: `src\pdfexplorer\tts.py`. Alterados: `viewer_panel.py`, `settings.py`, `pdf-explorer.spec`, `MANUAL.md`.
+
+## Vozes Piper na leitura em voz alta (04/12/2026)
+
+- A leitura em voz alta ganhou as vozes neurais **Piper** (piper-tts 1.9.0), que soam mais naturais que as do Windows e também funcionam sem internet. Quando há uma voz Piper na pasta `Vozes`, ela passa a ser a voz padrão.
+- O `build.bat` baixa a voz **pt_BR-faber-medium** (cerca de 63 MB) do Hugging Face na primeira vez, guarda em `vozes\` no projeto e copia para `dist\Pdf explorer\Vozes`. Se o download falhar, o programa continua com as vozes do Windows. Para acrescentar outras vozes, copie os arquivos `.onnx` e `.onnx.json` para a pasta `Vozes`.
+- O menu **Voz** (setinha ao lado do 🔊) agora mostra todas as vozes juntas, separadas por grupo (Piper, Windows modernas, Windows SAPI); o menu "Mecanismo de voz" saiu, porque escolher a voz já troca o mecanismo. Trocar de voz no meio da leitura continua da mesma frase.
+- Com o Piper, a frase seguinte é preparada enquanto a atual toca (sem pausa entre frases). O destaque da palavra é estimado pelo tempo da fala.
+- O som do Piper toca pelo Qt Multimedia, usando o áudio do próprio Windows (`QT_MEDIA_BACKEND=windows`, definido no `main.py`).
+- **Tamanho:** o programa (pasta Sistema) cresce uns 60 a 70 MB no Windows (ONNX Runtime, NumPy, Qt Multimedia e a pronúncia do espeak-ng só em português e inglês), mais 63 MB da voz na pasta Vozes, ou seja, cerca de 130 MB a mais. No teste do pacote no Linux, a pasta Sistema passou de 507 para 602 MB (no Linux vão junto bibliotecas de vídeo que o `pdf-explorer.spec` tira no Windows).
+- `pdf-explorer.spec`: NumPy e Qt Multimedia deixaram de ser removidos; entram os dados do Piper, sem os dicionários de outros idiomas e sem os extras de hebraico, árabe e lituano; o FFmpeg (só para vídeo) fica fora no Windows.
+- Arquivos novos: `src\pdfexplorer\piper_engine.py`. Alterados: `tts.py`, `viewer_panel.py`, `paths.py`, `main.py`, `requirements.txt`, `build.bat`, `pdf-explorer.spec`, `.gitignore`, `README.md`, `MANUAL.md`/`.pdf`.
+- Para a Release: inclua a pasta `Vozes` no .zip, junto com o `.exe`, `Sistema` e `OCR\tessdata`.

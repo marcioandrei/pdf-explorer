@@ -9,11 +9,12 @@ Gerenciador de PDFs acadêmicos **portátil para Windows** (roda de um pendrive)
 - Metadados por DOI (Crossref), citações ABNT/APA, importação e exportação RIS, CSV e BibTeX
 - Mapa de relações entre documentos (tags, pastas, autores, ano, links e assuntos por IA)
 - Resumos e perguntas sobre o PDF com IA **local** via [Ollama](https://ollama.com) (nada sai do seu computador)
+- Leitura em voz alta offline, com vozes neurais Piper ou as vozes do Windows, destacando a frase lida
 - Backup automático em .zip, com restauração
 
 ## Baixar
 
-Baixe o `.zip` da versão mais recente em **[Releases](../../releases)**, descompacte e abra `Pdf explorer.exe`. Não precisa instalar. As pastas `Notas`, `PDFS`, `Sqlite` e `OCR` são criadas ao lado do executável na primeira execução.
+Baixe o `.zip` da versão mais recente em **[Releases](../../releases)**, descompacte e abra `Pdf explorer.exe`. Não precisa instalar. As pastas `Notas`, `PDFS`, `Sqlite`, `OCR` e `Vozes` são criadas ao lado do executável na primeira execução.
 
 Para usar a IA, instale o Ollama e baixe um modelo (por exemplo `ollama pull gemma4:12b`). Para perguntas por semelhança, baixe também um modelo de embeddings como `multilingual-e5-large`.
 
@@ -41,3 +42,7 @@ Componentes de terceiros incluídos ou usados:
 | [Vditor](https://github.com/Vanessa219/vditor) (em `src/pdfexplorer/editor/vditor`) | MIT |
 | [highlight.js](https://github.com/highlightjs/highlight.js) (dentro do Vditor) | BSD-3-Clause |
 | [tessdata](https://github.com/tesseract-ocr/tessdata) (em `ocr/tessdata`) | Apache-2.0 |
+| [Piper](https://github.com/OHF-Voice/piper1-gpl) (piper-tts, com espeak-ng) | GPL-3.0 |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | MIT |
+| [NumPy](https://numpy.org) | BSD-3-Clause |
+| Voz [pt_BR-faber-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR/faber/medium) (baixada pelo `build.bat` para `Vozes`) | ver MODEL_CARD da voz |

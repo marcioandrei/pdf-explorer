@@ -10,7 +10,7 @@ try:
 except ImportError:
     pass
 
-from pdfexplorer import paths
+from pdfexplorer import __author__, __version__, paths
 from pdfexplorer.db import Database
 from pdfexplorer.main_window import MainWindow
 from pdfexplorer.settings import Settings
@@ -36,6 +36,8 @@ def main():
     _windows_taskbar_id()
     app = QApplication(sys.argv)
     app.setApplicationName("pdf-explorer")
+    app.setApplicationVersion(__version__)
+    app.setOrganizationName(__author__)
     app.setWindowIcon(QIcon(str(paths.app_icon())))
     db = Database()
     apply_theme(app, Settings(db)["theme"])

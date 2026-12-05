@@ -7,7 +7,7 @@ from PySide6.QtGui import QAction, QDesktopServices, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QLabel, QMainWindow, QMessageBox,
                                QSizePolicy, QTabWidget, QToolBar, QToolButton, QMenu, QWidget)
 
-from . import __version__, backup, importer, paths
+from . import __copyright__, __url__, __version__, backup, importer, paths
 from .db import now
 from .icons import glyph_icon
 from .info_panel import InfoPanel
@@ -19,7 +19,7 @@ from .theme import apply_theme
 from .viewer_panel import MODE_HAND, ViewerPanel
 
 
-APP_TITLE = "pdf-explorer — Prof. Dr Márcio Andrei Guimarães"
+APP_TITLE = f"pdf-explorer {__version__} — Prof. Dr Márcio Andrei Guimarães"
 
 
 class MainWindow(QMainWindow):
@@ -717,9 +717,12 @@ class MainWindow(QMainWindow):
 
     def about(self):
         QMessageBox.about(self, "Sobre o pdf-explorer",
-                          f"<p style='font-size:15px'><b>pdf-explorer</b> {__version__}</p>"
-                          "<p>Planejado por Márcio Andrei Guimarães<br>"
-                          "<a href='https://github.com/marcioandrei/pdf-explorer'>github.com/marcioandrei/pdf-explorer</a><br>"
+                          f"<p style='font-size:15px'><b>pdf-explorer</b> — versão {__version__}</p>"
+                          f"<p>Direitos autorais {__copyright__}.<br>"
+                          "Software livre sob a licença GNU AGPL-3.0: você pode usar, copiar, estudar e "
+                          "modificar o programa, mantendo este aviso e a mesma licença.</p>"
+                          "<p>Planejado por Prof. Dr Márcio Andrei Guimarães<br>"
+                          f"<a href='{__url__}'>{__url__.removeprefix('https://')}</a><br>"
                           "Desenvolvimento com o Claude Code</p>"
                           f"<p>Pasta do programa:<br>{paths.BASE}</p>"
                           f"<p>Último backup: {self._last_backup_text()}</p>")
